@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Analytics Dashboard</title>
+<style>
+  :root {
+    --navy-deep: #14123a;
+    --navy: #1c1850;
+    --navy-light: #241f63;
+    --card-bg: #211c52;
+    --card-border: #322a78;
+    --orange: #f5a623;
+    --orange-light: #fbbf5c;
+    --text-main: #f3f1ff;
+    --text-dim: #9b95c9;
+    --green: #34d399;
+    --red: #f87171;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #2c2470 0%, var(--navy-deep) 55%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 28px 18px 60px;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+
+  /* Header */
+  .topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; margin-bottom: 30px; }
+  a.back {
+    color: var(--text-dim); font-size: 13px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+  }
+  a.back:hover { color: var(--orange-light); }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.3px; }
+  p.sub { color: var(--text-dim); margin: 0; font-size: 14px; }
+  .live {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52,211,153,0.35);
+    color: var(--green); padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    height: fit-content;
+  }
+  .live .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Stat cards */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: linear-gradient(160deg, var(--card-bg), var(--navy));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .stat-card:hover { transform: translateY(-3px); border-color: var(--orange); }
+  .stat-card .icon {
+    width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; margin-bottom: 14px;
+  }
+  .stat-card .num { font-size: 34px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
+  .stat-card .label { color: var(--text-dim); font-size: 13px; margin-top: 6px; font-weight: 500; }
+  .ic-orange { background: rgba(245,166,35,0.18); color: var(--orange); }
+  .ic-blue   { background: rgba(99,102,241,0.18); color: #818cf8; }
+  .ic-green  { background: rgba(52,211,153,0.18); color: var(--green); }
+
+  /* Funnel */
+  .funnel-card {
+    background: linear-gradient(160deg, var(--card-bg), var(--navy));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    margin-bottom: 28px;
+  }
+  .funnel-card h3 { margin: 0 0 18px; font-size: 15px; color: var(--text-main); font-weight: 700; }
+  .funnel-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .funnel-row:last-child { margin-bottom: 0; }
+  .funnel-label { width: 100px; font-size: 13px; color: var(--text-dim); flex-shrink: 0; }
+  .funnel-track { flex: 1; height: 12px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+  .funnel-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+  .fill-sent { background: linear-gradient(90deg, #818cf8, #6366f1); }
+  .fill-open { background: linear-gradient(90deg, var(--orange), var(--orange-light)); }
+  .fill-click { background: linear-gradient(90deg, var(--green), #6ee7b7); }
+  .funnel-val { width: 70px; text-align: right; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+  /* Category breakdown */
+  .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 28px; }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+  .panel {
+    background: linear-gradient(160deg, var(--card-bg), var(--navy));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .panel h3 { margin: 0 0 16px; font-size: 15px; font-weight: 700; }
+  .cat-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .cat-row:last-child { border-bottom: none; }
+  .cat-name { color: var(--text-main); display:flex; align-items:center; gap:8px;}
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink:0; }
+  .cat-count { color: var(--text-dim); font-weight: 700; }
+  .empty-note { color: var(--text-dim); font-size: 13px; text-align: center; padding: 20px 0; }
+
+  /* Table */
+  .table-card {
+    background: linear-gradient(160deg, var(--card-bg), var(--navy));
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .table-card .table-head {
+    padding: 18px 24px; border-bottom: 1px solid var(--card-border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .table-card h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 760px; }
+  th, td { padding: 12px 16px; text-align: left; white-space: nowrap; }
+  th { color: var(--text-dim); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--card-border); }
+  td { border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-main); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  td.req { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+  .badge-high { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+  .badge-medium { background: rgba(251,191,36,0.15); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+  .badge-cat { background: rgba(129,140,248,0.15); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.3); }
+
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }
+  .status-yes { color: var(--green); }
+  .status-no { color: var(--text-dim); opacity: 0.6; }
+
+  #loading { color: var(--text-dim); text-align: center; padding: 60px 0; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <a class="back" href="/">&larr; Back to form</a>
+      <h1>Analytics Dashboard</h1>
+      <p class="sub">Lead capture, email delivery &amp; engagement overview</p>
+    </div>
+    <span class="live"><span class="dot"></span> Live · auto-refreshing</span>
+  </div>
+
+  <div id="loading">Loading stats...</div>
+
+  <div id="content" style="display:none;">
+    <!-- 6 core metrics, matching the required analytics dashboard -->
+    <div class="grid">
+      <div class="stat-card">
+        <div class="icon ic-blue">👥</div>
+        <div class="num" id="totalLeads">0</div>
+        <div class="label">Total Leads</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon ic-blue">✉️</div>
+        <div class="num" id="totalSent">0</div>
+        <div class="label">Emails Sent</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon ic-orange">📬</div>
+        <div class="num" id="totalOpened">0</div>
+        <div class="label">Emails Opened</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon ic-orange">📈</div>
+        <div class="num" id="openRate">0%</div>
+        <div class="label">Open Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon ic-green">🔗</div>
+        <div class="num" id="totalClicked">0</div>
+        <div class="label">Links Clicked</div>
+      </div>
+      <div class="stat-card">
+        <div class="icon ic-green">🎯</div>
+        <div class="num" id="clickRate">0%</div>
+        <div class="label">Click Rate</div>
+      </div>
+    </div>
+
+    <!-- Funnel -->
+    <div class="funnel-card">
+      <h3>Engagement Funnel</h3>
+      <div class="funnel-row">
+        <div class="funnel-label">Sent</div>
+        <div class="funnel-track"><div class="funnel-fill fill-sent" id="funnelSent" style="width:100%"></div></div>
+        <div class="funnel-val" id="funnelSentVal">0</div>
+      </div>
+      <div class="funnel-row">
+        <div class="funnel-label">Opened</div>
+        <div class="funnel-track"><div class="funnel-fill fill-open" id="funnelOpen" style="width:0%"></div></div>
+        <div class="funnel-val" id="funnelOpenVal">0</div>
+      </div>
+      <div class="funnel-row">
+        <div class="funnel-label">Clicked</div>
+        <div class="funnel-track"><div class="funnel-fill fill-click" id="funnelClick" style="width:0%"></div></div>
+        <div class="funnel-val" id="funnelClickVal">0</div>
+      </div>
+    </div>
+
+    <!-- Category breakdown + priority -->
+    <div class="two-col">
+      <div class="panel">
+        <h3>Leads by Category <span style="color:var(--text-dim); font-weight:400;">(AI classification)</span></h3>
+        <div id="categoryList"></div>
+      </div>
+      <div class="panel">
+        <h3>Leads by Priority</h3>
+        <div id="priorityList"></div>
+      </div>
+    </div>
+
+    <!-- Leads table -->
+    <div class="table-card">
+      <div class="table-head"><h3>Recent Leads</h3></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Email</th><th>Phone</th><th>Company</th>
+              <th>Requirement</th><th>Category</th><th>Priority</th><th>Opened</th><th>Clicked</th><th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CAT_COLORS = {
+    'AI Automation': '#818cf8',
+    'Web Development': '#34d399',
+    'Mobile App Development': '#fbbf24',
+    'Digital Marketing': '#f87171',
+    'Consulting': '#38bdf8',
+    'Other': '#9b95c9',
+  };
+
+  function buildBreakdown(leads, key, colorMap) {
+    const counts = {};
+    leads.forEach(l => {
+      const v = l[key] || 'Other';
+      counts[v] = (counts[v] || 0) + 1;
+    });
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    if (entries.length === 0) return '<div class="empty-note">No leads yet — submit the form to see data here.</div>';
+    return entries.map(([name, count]) => {
+      const color = colorMap ? (colorMap[name] || '#9b95c9') : (name === 'High' ? '#f87171' : '#fbbf24');
+      return `
+        <div class="cat-row">
+          <span class="cat-name"><span class="cat-dot" style="background:${color}"></span>${name}</span>
+          <span class="cat-count">${count}</span>
+        </div>`;
+    }).join('');
+  }
+
+  async function loadStats() {
+    const res = await fetch('/api/stats');
+    const data = await res.json();
+
+    document.getElementById('totalLeads').textContent = data.totalLeads;
+    document.getElementById('totalSent').textContent = data.totalSent;
+    document.getElementById('totalOpened').textContent = data.totalOpened;
+    document.getElementById('openRate').textContent = data.openRate + '%';
+    document.getElementById('totalClicked').textContent = data.totalClicked;
+    document.getElementById('clickRate').textContent = data.clickRate + '%';
+
+    // Funnel (relative to sent = 100%)
+    const sent = data.totalSent || 0;
+    document.getElementById('funnelSentVal').textContent = sent;
+    document.getElementById('funnelOpenVal').textContent = data.totalOpened;
+    document.getElementById('funnelClickVal').textContent = data.totalClicked;
+    document.getElementById('funnelOpen').style.width = sent ? (data.totalOpened / sent * 100) + '%' : '0%';
+    document.getElementById('funnelClick').style.width = sent ? (data.totalClicked / sent * 100) + '%' : '0%';
+
+    document.getElementById('categoryList').innerHTML = buildBreakdown(data.leads, 'category', CAT_COLORS);
+    document.getElementById('priorityList').innerHTML = buildBreakdown(data.leads, 'priority', null);
+
+    const tbody = document.getElementById('leadsBody');
+    if (data.leads.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-dim); padding:30px;">No leads submitted yet.</td></tr>`;
+    } else {
+      tbody.innerHTML = data.leads.map(l => `
+        <tr>
+          <td>${l.name}</td>
+          <td>${l.email}</td>
+          <td>${l.phone}</td>
+          <td>${l.company || '—'}</td>
+          <td class="req" title="${l.requirement}">${l.requirement}</td>
+          <td><span class="badge badge-cat">${l.category || '—'}</span></td>
+          <td><span class="badge ${l.priority === 'High' ? 'badge-high' : 'badge-medium'}">${l.priority || '—'}</span></td>
+          <td><span class="status-pill ${l.opened ? 'status-yes' : 'status-no'}">${l.opened ? '✔ Yes' : '— No'}</span></td>
+          <td><span class="status-pill ${l.clicked ? 'status-yes' : 'status-no'}">${l.clicked ? '✔ Yes' : '— No'}</span></td>
+          <td>${l.created_at || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+  }
+
+  loadStats();
+  setInterval(loadStats, 5000); // auto-refresh every 5s
+</script>
+</body>
+</html>

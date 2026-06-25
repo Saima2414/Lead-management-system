@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Get in Touch</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f3f4f6;
+    margin: 0;
+    padding: 40px 16px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: #fff;
+    max-width: 480px;
+    width: 100%;
+    padding: 32px;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #111827; }
+  p.sub { margin: 0 0 24px; color: #6b7280; font-size: 14px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin: 14px 0 6px; }
+  input, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #4F46E5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+  #result { margin-top: 16px; font-size: 14px; text-align: center; }
+  .ok { color: #059669; }
+  .err { color: #dc2626; }
+  a.dash-link { display:block; margin-top:18px; text-align:center; font-size:13px; color:#4F46E5; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Let's talk about your project</h1>
+    <p class="sub">Fill in your details and we'll get back to you.</p>
+    <form id="leadForm">
+      <label>Full Name *</label>
+      <input type="text" name="name" required />
+
+      <label>Email Address *</label>
+      <input type="email" name="email" required />
+
+      <label>Phone Number *</label>
+      <input type="tel" name="phone" required />
+
+      <label>Company Name</label>
+      <input type="text" name="company" />
+
+      <label>Requirement / Message *</label>
+      <textarea name="requirement" required placeholder="e.g. I need a chatbot for my website"></textarea>
+
+      <button type="submit" id="submitBtn">Submit</button>
+    </form>
+    <div id="result"></div>
+    <a class="dash-link" href="/dashboard.html">View Analytics Dashboard →</a>
+  </div>
+
+<script>
+  const form = document.getElementById('leadForm');
+  const resultDiv = document.getElementById('result');
+  const btn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    resultDiv.textContent = '';
+
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    try {
+      const res = await fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json();
+
+      if (res.ok) {
+        resultDiv.innerHTML = `<span class="ok">Thank you! We've received your request (Category: ${json.category}, Priority: ${json.priority}). Check your email.</span>`;
+        form.reset();
+      } else {
+        resultDiv.innerHTML = `<span class="err">${json.error || 'Something went wrong.'}</span>`;
+      }
+    } catch (err) {
+      resultDiv.innerHTML = `<span class="err">Network error. Please try again.</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+    }
+  });
+</script>
+</body>
+</html>
